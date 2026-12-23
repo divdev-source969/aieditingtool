@@ -1,0 +1,29 @@
+{
+  "format": "9:16",
+  "caption": "Meet VANTYX",
+  "hashtags": [
+    "#vantyx"
+  ],
+  "scenes": [
+    {
+      "duration": 2,
+      "text": "Still writing ads by hand?",
+      "color": "#101820"
+    },
+    {
+      "duration": 3,
+      "text": "VANTYX AI FACTORY",
+      "color": "#1f2a44"
+    },
+    {
+      "duration": 3,
+      "text": "Build. Train. Quantize. Automate.",
+      "color": "#0f3d3e"
+    },
+    {
+      "duration": 2,
+      "text": "Build yours today",
+      "color": "#7a1f3d"
+    }
+  ]
+}

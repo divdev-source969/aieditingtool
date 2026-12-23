@@ -1,0 +1,9 @@
+{
+  "workflow": 3,
+  "title": "merge",
+  "executed_and_verified": true,
+  "seconds": 0.9,
+  "finished_utc": "2026-12-23T13:06:47Z",
+  "weights": "smoke-tiny (not VANTYX)",
+  "base_model": "artifacts/smoke/tiny-base"
+}

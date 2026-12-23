@@ -1,0 +1,40 @@
+name: ci (tests + smoke pipeline)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: requirements/*.txt}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements/dev.txt
+      - run: python scripts/setup_llama.py && pip install ./vendor/llama.cpp/src/gguf-py
+      - run: python -m pytest -q
+      - run: python scripts/make_tiny_model.py
+      - name: Workflows 1-5 on the tiny TEST model
+        run: python main.py --config configs/smoke.json --workflow 1 && for n in 2 3 4 5; do python main.py --config configs/smoke.json --workflow $n || exit 1; done
+      - name: Workflow 6 (source-only package)
+        run: python main.py --config configs/smoke.json --workflow 6 --source-only
+      - name: SYNTHETIC 4B-shape memory benchmark
+        run: python scripts/shape_benchmark.py artifacts/smoke/gguf/intermediate/vantyx-f16.gguf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-evidence
+          path: |
+            dist/VANTYX-AI-FACTORY.zip*
+            artifacts/smoke/evidence
+            artifacts/smoke/benchmarks
+            artifacts/smoke/logs
+            artifacts/synthetic/*.json
+          if-no-files-found: warn

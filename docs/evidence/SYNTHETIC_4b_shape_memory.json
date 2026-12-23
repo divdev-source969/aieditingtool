@@ -1,0 +1,70 @@
+{
+  "weights": "SYNTHETIC (zeros, Qwen3-4B shapes) - not a trained model",
+  "quantization": "Q4_K_M",
+  "file_mib": 2381.6,
+  "host": "Linux, 1 CPU",
+  "runs": [
+    {
+      "context": 2048,
+      "kv": "f16",
+      "mmap": false,
+      "load_s": 5.86,
+      "peak_rss_mib": 3110,
+      "generation_tok_s": 2.21
+    },
+    {
+      "context": 2048,
+      "kv": "q8_0",
+      "mmap": false,
+      "load_s": 3.65,
+      "peak_rss_mib": 2980,
+      "generation_tok_s": 2.29
+    },
+    {
+      "context": 2048,
+      "kv": "q8_0",
+      "mmap": true,
+      "load_s": 3.43,
+      "peak_rss_mib": 3796,
+      "generation_tok_s": 2.56
+    },
+    {
+      "context": 4096,
+      "kv": "q8_0",
+      "mmap": false,
+      "load_s": 3.67,
+      "peak_rss_mib": 3134,
+      "generation_tok_s": 2.56
+    },
+    {
+      "context": 8192,
+      "kv": "q8_0",
+      "mmap": false,
+      "load_s": 3.65,
+      "peak_rss_mib": 3428,
+      "generation_tok_s": 2.17
+    },
+    {
+      "context": 12288,
+      "kv": "q8_0",
+      "mmap": false,
+      "load_s": 4.05,
+      "peak_rss_mib": 3746,
+      "generation_tok_s": 1.8
+    },
+    {
+      "context": 16384,
+      "kv": "q8_0",
+      "mmap": false,
+      "error": "llama-server did not start (exit -9). The process was killed: most likely out of memory.\n0.00.001.559 W Setting 'enable_thinking' via --chat-template-kwargs is deprecated. Use --reasoning on / --reasoning off instead.\n0.00.001.966 I srv  llama_server"
+    },
+    {
+      "context": 16384,
+      "kv": "q4_0",
+      "mmap": false,
+      "load_s": 4.25,
+      "peak_rss_mib": 3476,
+      "generation_tok_s": 1.99
+    }
+  ]
+}

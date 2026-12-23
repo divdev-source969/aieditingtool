@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.pytest_cache/
+artifacts/
+dist/
+vendor/
+datasets/private/**
+!datasets/private/**/
+!datasets/private/**/.gitkeep
+opencode.json

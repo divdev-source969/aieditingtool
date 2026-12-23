@@ -1,0 +1,9 @@
+{
+  "workflow": 2,
+  "title": "automation training",
+  "executed_and_verified": true,
+  "seconds": 5.2,
+  "finished_utc": "2026-12-23T13:06:46Z",
+  "weights": "smoke-tiny (not VANTYX)",
+  "base_model": "artifacts/smoke/tiny-base"
+}

@@ -1,0 +1,3 @@
+# Untested with Ollama; see docs/OPENCODE.md
+FROM ../artifacts/gguf/vantyx-ai-4b-q4.gguf
+PARAMETER num_ctx 8192

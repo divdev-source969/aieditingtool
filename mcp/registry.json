@@ -1,0 +1,132 @@
+{
+  "servers": {
+    "demo": {
+      "enabled": false,
+      "transport": "stdio",
+      "command": [
+        "{python}",
+        "mcp/demo_server.py"
+      ],
+      "status": "local demo",
+      "notes": "fake shop data, no credentials",
+      "auto_approve": [
+        "get_price"
+      ]
+    },
+    "meta-ads": {
+      "enabled": false,
+      "transport": "http",
+      "url": "https://mcp.facebook.com/ads",
+      "status": "official",
+      "notes": "Ads for Facebook/Instagram. Needs a Meta app; can spend money.",
+      "headers": {
+        "Authorization": "Bearer ${META_ACCESS_TOKEN}"
+      }
+    },
+    "meta-dev": {
+      "enabled": false,
+      "transport": "http",
+      "url": "https://mcp.facebook.com/devtools",
+      "status": "official (beta)",
+      "notes": "Meta developer app tooling, not page posting. OAuth: use via OpenCode."
+    },
+    "github": {
+      "enabled": false,
+      "transport": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "status": "official",
+      "notes": "Use a fine-grained token with the fewest scopes.",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      }
+    },
+    "fourthwall": {
+      "enabled": false,
+      "transport": "http",
+      "url": "https://mcp.fourthwall.com",
+      "status": "official",
+      "notes": "Products, orders, promotions. OAuth: use via OpenCode."
+    },
+    "gmail": {
+      "enabled": false,
+      "transport": "http",
+      "url": "https://gmailmcp.googleapis.com/mcp/v1",
+      "status": "official",
+      "notes": "Google Cloud OAuth client required. Use via OpenCode."
+    },
+    "google-drive": {
+      "enabled": false,
+      "transport": "http",
+      "url": "https://drivemcp.googleapis.com/mcp/v1",
+      "status": "official",
+      "notes": "Google Cloud OAuth client required. Use via OpenCode."
+    },
+    "google-sheets": {
+      "enabled": false,
+      "transport": "http",
+      "url": "https://sheetsmcp.googleapis.com/mcp/v1",
+      "status": "official",
+      "notes": "Google Cloud OAuth client required. Use via OpenCode."
+    },
+    "shopify": {
+      "enabled": false,
+      "transport": "none",
+      "status": "official, early access",
+      "notes": "Shopify MCP needs partner access; direct mcp.shopify.com only sets up new stores. Or add a community Admin API server you have reviewed."
+    },
+    "instagram-posting": {
+      "enabled": false,
+      "transport": "none",
+      "status": "not verified",
+      "notes": "No verified server for organic posting. Use the Instagram Graph API or a reviewed connector."
+    },
+    "facebook-pages": {
+      "enabled": false,
+      "transport": "none",
+      "status": "not verified",
+      "notes": "No verified server for Page posting. Use the Graph API or a reviewed connector."
+    },
+    "discord": {
+      "enabled": false,
+      "transport": "none",
+      "status": "not verified",
+      "notes": "No official server verified. Add a reviewed community server (bot token)."
+    },
+    "telegram": {
+      "enabled": false,
+      "transport": "none",
+      "status": "not verified",
+      "notes": "No official server verified. Add a reviewed community server (bot token)."
+    },
+    "web-research": {
+      "enabled": false,
+      "transport": "none",
+      "status": "not configured",
+      "notes": "Add your preferred search provider's server."
+    },
+    "image-generation": {
+      "enabled": false,
+      "transport": "none",
+      "status": "not configured",
+      "notes": "Or use the video factory command provider."
+    },
+    "video-rendering": {
+      "enabled": false,
+      "transport": "none",
+      "status": "built in",
+      "notes": "Use: python -m vantyx.video (no MCP needed)."
+    },
+    "analytics": {
+      "enabled": false,
+      "transport": "none",
+      "status": "not configured",
+      "notes": "Add your analytics vendor's server."
+    },
+    "scheduling": {
+      "enabled": false,
+      "transport": "none",
+      "status": "not configured",
+      "notes": "Add your calendar/scheduler server."
+    }
+  }
+}

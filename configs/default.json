@@ -1,0 +1,72 @@
+{
+  "name": "vantyx-ai-4b",
+  "base_model": "Qwen/Qwen3-4B",
+  "base_revision": null,
+  "artifacts": "artifacts",
+  "model_file": "vantyx-ai-4b-q4.gguf",
+  "llama_dir": "vendor/llama.cpp",
+  "min_free_disk_gb": 20,
+  "data": {
+    "marketing": [
+      "datasets/private/marketing",
+      "datasets/examples/marketing.jsonl"
+    ],
+    "automation": [
+      "datasets/private/automation",
+      "datasets/examples/automation.jsonl"
+    ],
+    "validation_fraction": 0.1,
+    "allow_synthetic": false
+  },
+  "train": {
+    "qlora": false,
+    "allow_cpu": false,
+    "epochs": 3,
+    "batch_size": 1,
+    "accumulation": 8,
+    "learning_rate": 0.0001,
+    "lora_r": 16,
+    "max_length": 2048,
+    "seed": 42,
+    "gradient_checkpointing": true,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "quantize": {
+    "type": "Q4_K_M",
+    "fallback_type": "Q3_K_M"
+  },
+  "benchmark": {
+    "contexts": [
+      2048
+    ],
+    "port": 18434,
+    "n_predict": 64,
+    "memory_budget_mb": 4096,
+    "load_timeout_s": 600,
+    "cases": "datasets/examples/benchmark_cases.json",
+    "min_tool_accuracy": 0.8,
+    "min_text_accuracy": 0.6
+  },
+  "serve": {
+    "host": "127.0.0.1",
+    "port": 11434,
+    "context": 2048,
+    "threads": 0,
+    "batch_size": 128,
+    "overhead_mb": 500,
+    "kv_type": "q8_0",
+    "mmap": false
+  },
+  "release": {
+    "include_model": false
+  },
+  "weights": "real"
+}

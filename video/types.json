@@ -1,0 +1,184 @@
+{
+  "product_ad": {
+    "format": "9:16",
+    "scenes": [
+      {
+        "duration": 2,
+        "text": "{hook}",
+        "color": "#101820"
+      },
+      {
+        "duration": 3,
+        "text": "{product}",
+        "color": "#1f2a44",
+        "camera": "zoom_in"
+      },
+      {
+        "duration": 3,
+        "text": "{benefit}",
+        "color": "#0f3d3e"
+      },
+      {
+        "duration": 2,
+        "text": "{cta}",
+        "color": "#7a1f3d"
+      }
+    ]
+  },
+  "brand_reel": {
+    "format": "9:16",
+    "scenes": [
+      {
+        "duration": 2,
+        "text": "{hook}",
+        "color": "#101820"
+      },
+      {
+        "duration": 3,
+        "text": "{product}",
+        "color": "#1f2a44",
+        "camera": "zoom_in"
+      },
+      {
+        "duration": 3,
+        "text": "{benefit}",
+        "color": "#0f3d3e"
+      },
+      {
+        "duration": 2,
+        "text": "{cta}",
+        "color": "#7a1f3d"
+      }
+    ]
+  },
+  "tiktok": {
+    "format": "9:16",
+    "scenes": [
+      {
+        "duration": 2,
+        "text": "{hook}",
+        "color": "#101820"
+      },
+      {
+        "duration": 3,
+        "text": "{product}",
+        "color": "#1f2a44",
+        "camera": "zoom_in"
+      },
+      {
+        "duration": 3,
+        "text": "{benefit}",
+        "color": "#0f3d3e"
+      },
+      {
+        "duration": 2,
+        "text": "{cta}",
+        "color": "#7a1f3d"
+      }
+    ]
+  },
+  "instagram_reel": {
+    "format": "9:16",
+    "scenes": [
+      {
+        "duration": 2,
+        "text": "{hook}",
+        "color": "#101820"
+      },
+      {
+        "duration": 3,
+        "text": "{product}",
+        "color": "#1f2a44",
+        "camera": "zoom_in"
+      },
+      {
+        "duration": 3,
+        "text": "{benefit}",
+        "color": "#0f3d3e"
+      },
+      {
+        "duration": 2,
+        "text": "{cta}",
+        "color": "#7a1f3d"
+      }
+    ]
+  },
+  "youtube_short": {
+    "format": "9:16",
+    "scenes": [
+      {
+        "duration": 2,
+        "text": "{hook}",
+        "color": "#101820"
+      },
+      {
+        "duration": 3,
+        "text": "{product}",
+        "color": "#1f2a44",
+        "camera": "zoom_in"
+      },
+      {
+        "duration": 3,
+        "text": "{benefit}",
+        "color": "#0f3d3e"
+      },
+      {
+        "duration": 2,
+        "text": "{cta}",
+        "color": "#7a1f3d"
+      }
+    ]
+  },
+  "product_showcase": {
+    "format": "1:1",
+    "scenes": [
+      {
+        "duration": 2,
+        "text": "{hook}",
+        "color": "#101820"
+      },
+      {
+        "duration": 3,
+        "text": "{product}",
+        "color": "#1f2a44",
+        "camera": "zoom_in"
+      },
+      {
+        "duration": 3,
+        "text": "{benefit}",
+        "color": "#0f3d3e"
+      },
+      {
+        "duration": 2,
+        "text": "{cta}",
+        "color": "#7a1f3d"
+      }
+    ]
+  },
+  "promo": {
+    "format": "16:9",
+    "scenes": [
+      {
+        "duration": 2,
+        "text": "{hook}",
+        "color": "#101820"
+      },
+      {
+        "duration": 3,
+        "text": "{product}",
+        "color": "#1f2a44",
+        "camera": "zoom_in"
+      },
+      {
+        "duration": 3,
+        "text": "{benefit}",
+        "color": "#0f3d3e"
+      },
+      {
+        "duration": 2,
+        "text": "{cta}",
+        "color": "#7a1f3d"
+      }
+    ]
+  }
+}

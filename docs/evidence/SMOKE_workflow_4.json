@@ -1,0 +1,9 @@
+{
+  "workflow": 4,
+  "title": "GGUF conversion",
+  "executed_and_verified": true,
+  "seconds": 19.0,
+  "finished_utc": "2026-12-23T13:07:06Z",
+  "weights": "smoke-tiny (not VANTYX)",
+  "base_model": "artifacts/smoke/tiny-base"
+}

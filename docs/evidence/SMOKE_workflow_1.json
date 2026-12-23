@@ -1,0 +1,9 @@
+{
+  "workflow": 1,
+  "title": "marketing training",
+  "executed_and_verified": true,
+  "seconds": 24.1,
+  "finished_utc": "2026-12-23T13:06:41Z",
+  "weights": "smoke-tiny (not VANTYX)",
+  "base_model": "artifacts/smoke/tiny-base"
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "vantyx/vantyx-ai-4b",
+  "provider": {
+    "vantyx": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "VANTYX (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "vantyx-ai-4b": {
+          "name": "vantyx-ai-4b",
+          "tool_call": true,
+          "limit": {
+            "context": 8192,
+            "output": 1024
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "demo": {
+      "type": "local",
+      "command": [
+        "python",
+        "mcp/demo_server.py"
+      ],
+      "enabled": false,
+      "environment": {}
+    },
+    "meta-ads": {
+      "type": "remote",
+      "url": "https://mcp.facebook.com/ads",
+      "enabled": false,
+      "headers": {
+        "Authorization": "Bearer {env:META_ACCESS_TOKEN}"
+      }
+    },
+    "meta-dev": {
+      "type": "remote",
+      "url": "https://mcp.facebook.com/devtools",
+      "enabled": false
+    },
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "enabled": false,
+      "headers": {
+        "Authorization": "Bearer {env:GITHUB_TOKEN}"
+      }
+    },
+    "fourthwall": {
+      "type": "remote",
+      "url": "https://mcp.fourthwall.com",
+      "enabled": false
+    },
+    "gmail": {
+      "type": "remote",
+      "url": "https://gmailmcp.googleapis.com/mcp/v1",
+      "enabled": false
+    },
+    "google-drive": {
+      "type": "remote",
+      "url": "https://drivemcp.googleapis.com/mcp/v1",
+      "enabled": false
+    },
+    "google-sheets": {
+      "type": "remote",
+      "url": "https://sheetsmcp.googleapis.com/mcp/v1",
+      "enabled": false
+    }
+  },
+  "permission": {
+    "edit": "ask",
+    "bash": "ask",
+    "webfetch": "ask",
+    "demo_*": "ask",
+    "meta-ads_*": "ask",
+    "meta-dev_*": "ask",
+    "github_*": "ask",
+    "fourthwall_*": "ask",
+    "gmail_*": "ask",
+    "google-drive_*": "ask",
+    "google-sheets_*": "ask"
+  },
+  "tools": {
+    "task": false,
+    "skill": false,
+    "todowrite": false,
+    "webfetch": false
+  }
+}

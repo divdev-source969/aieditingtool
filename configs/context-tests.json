@@ -1,0 +1,10 @@
+{
+  "extends": "default.json",
+  "benchmark": {
+    "contexts": [
+      2048,
+      4096,
+      8192
+    ]
+  }
+}

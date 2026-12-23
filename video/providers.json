@@ -1,0 +1,35 @@
+{
+  "image": {
+    "enabled": false,
+    "command": [
+      "python",
+      "your_generator.py",
+      "--prompt",
+      "{prompt}",
+      "--out",
+      "{out}"
+    ]
+  },
+  "video": {
+    "enabled": false,
+    "command": [
+      "python",
+      "your_generator.py",
+      "--prompt",
+      "{prompt}",
+      "--out",
+      "{out}"
+    ]
+  },
+  "voice": {
+    "enabled": false,
+    "command": [
+      "python",
+      "your_generator.py",
+      "--prompt",
+      "{prompt}",
+      "--out",
+      "{out}"
+    ]
+  }
+}

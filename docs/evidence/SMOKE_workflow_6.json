@@ -1,0 +1,9 @@
+{
+  "workflow": 6,
+  "title": "release",
+  "executed_and_verified": true,
+  "seconds": 0.1,
+  "finished_utc": "2026-12-23T13:07:40Z",
+  "weights": "smoke-tiny (not VANTYX)",
+  "base_model": "artifacts/smoke/tiny-base"
+}

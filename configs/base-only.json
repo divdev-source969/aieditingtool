@@ -1,0 +1,14 @@
+{
+  "extends": "default.json",
+  "name": "qwen3-4b-base",
+  "model_file": "qwen3-4b-base-q4.gguf",
+  "min_free_disk_gb": 15,
+  "weights": "real (untrained Qwen3-4B base)",
+  "quantize": {
+    "fallback_type": null
+  },
+  "benchmark": {
+    "min_tool_accuracy": 0,
+    "min_text_accuracy": 0
+  }
+}

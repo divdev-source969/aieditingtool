@@ -1,0 +1,23 @@
+name: train adapters (needs your own GPU runner)
+# GitHub's standard runners have no GPU. Register a self-hosted runner labelled "gpu",
+# or use notebooks/train_colab.ipynb instead.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: [self-hosted, gpu]
+    timeout-minutes: 1440
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements/train.txt
+      - run: python main.py --workflow 1
+      - run: python main.py --workflow 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adapters
+          path: |
+            artifacts/adapters
+            artifacts/reports
+            artifacts/evidence

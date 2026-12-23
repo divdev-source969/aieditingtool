@@ -1,0 +1,89 @@
+{
+  "note": "SMOKE TEST ONLY: these repeat the tiny model's training data.",
+  "tools": [
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "What does TEE-01 cost?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_price",
+            "description": "Read a product price",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          }
+        }
+      ],
+      "expect_tool": "get_price",
+      "expect_args": {
+        "sku": "TEE-01"
+      }
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "What does MUG-02 cost?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_price",
+            "description": "Read a product price",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          }
+        }
+      ],
+      "expect_tool": "get_price",
+      "expect_args": {
+        "sku": "MUG-02"
+      }
+    }
+  ],
+  "text": [
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write a hook for a mug."
+        }
+      ],
+      "expect_substring": "coffee"
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Name one video ratio."
+        }
+      ],
+      "expect_substring": "9:16"
+    }
+  ]
+}

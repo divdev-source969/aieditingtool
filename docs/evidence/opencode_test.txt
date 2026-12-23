@@ -1,0 +1,4 @@
+OpenCode 1.19.6, sandbox test
+Scripted mock model: read tool executed, result returned, final answer received (exit 0).
+Prompt tokens (Qwen3 tokenizer): 7216 with 10 default tools; 5371 with 7 tools.
+Real llama-server b13400 + tiny test model: request accepted, exit 0; output text is meaningless.

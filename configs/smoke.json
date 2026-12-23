@@ -1,0 +1,41 @@
+{
+  "extends": "default.json",
+  "name": "smoke-tiny",
+  "base_model": "artifacts/smoke/tiny-base",
+  "artifacts": "artifacts/smoke",
+  "model_file": "smoke-tiny-q4.gguf",
+  "min_free_disk_gb": 2,
+  "data": {
+    "marketing": [
+      "datasets/examples/smoke_marketing.jsonl"
+    ],
+    "automation": [
+      "datasets/examples/smoke_automation.jsonl"
+    ],
+    "validation_fraction": 0.25,
+    "allow_synthetic": true
+  },
+  "train": {
+    "allow_cpu": true,
+    "epochs": 2,
+    "accumulation": 1,
+    "learning_rate": 0.0002,
+    "lora_r": 4,
+    "max_length": 512,
+    "gradient_checkpointing": false
+  },
+  "benchmark": {
+    "contexts": [
+      2048,
+      4096,
+      8192
+    ],
+    "cases": "datasets/examples/smoke_cases.json",
+    "n_predict": 32
+  },
+  "serve": {
+    "port": 11434,
+    "context": 2048
+  },
+  "weights": "smoke-tiny (not VANTYX)"
+}

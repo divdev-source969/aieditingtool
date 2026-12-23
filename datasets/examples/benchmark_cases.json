@@ -1,0 +1,193 @@
+{
+  "tools": [
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Check the price of HOOD-11."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_price",
+            "description": "Read a product price",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          }
+        }
+      ],
+      "expect_tool": "get_price",
+      "expect_args": {
+        "sku": "HOOD-11"
+      }
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Show orders from the past 14 days."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "list_orders",
+            "description": "List recent orders",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "days": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "days"
+              ]
+            }
+          }
+        }
+      ],
+      "expect_tool": "list_orders",
+      "expect_args": {
+        "days": 14
+      }
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Look up what SOCK-3 sells for."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_price",
+            "description": "Read a product price",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          }
+        }
+      ],
+      "expect_tool": "get_price",
+      "expect_args": {
+        "sku": "SOCK-3"
+      }
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "I need the order list for 3 days."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "list_orders",
+            "description": "List recent orders",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "days": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "days"
+              ]
+            }
+          }
+        }
+      ],
+      "expect_tool": "list_orders",
+      "expect_args": {
+        "days": 3
+      }
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Price of BAG-5?"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_price",
+            "description": "Read a product price",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ]
+            }
+          }
+        }
+      ],
+      "expect_tool": "get_price",
+      "expect_args": {
+        "sku": "BAG-5"
+      }
+    }
+  ],
+  "text": [
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Which aspect ratio should a TikTok video use? Answer briefly."
+        }
+      ],
+      "expect_substring": "9:16"
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Reply with the Python keyword that defines a function."
+        }
+      ],
+      "expect_substring": "def"
+    },
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "What is 15% of 200? Answer with the number."
+        }
+      ],
+      "expect_substring": "30"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "extends": "default.json",
+  "serve": {"context": 16384, "kv_type": "q4_0"}
+}
