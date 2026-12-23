@@ -1,0 +1,23 @@
+name: probe CPU training on a standard runner
+on:
+  workflow_dispatch:
+  push:
+    paths: [scripts/cpu_train_probe.py, .github/workflows/cpu-train-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h . && free -h && lscpu | head -30
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements/train.txt
+      - run: python scripts/cpu_train_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: cpu-train-probe, path: probe.json, if-no-files-found: warn}
