@@ -1,0 +1,36 @@
+name: 0 - run all workflows (tiny test model)
+# Runs workflows 1-6 in order on a tiny test model. It does NOT train VANTYX:
+# real training needs your datasets and takes longer than one 6-hour job.
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/0-run-all.yml]
+permissions:
+  contents: read
+jobs:
+  all:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: requirements/*.txt}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements/dev.txt
+      - run: python scripts/setup_llama.py && pip install ./vendor/llama.cpp/src/gguf-py
+      - run: python scripts/make_tiny_model.py
+      - name: Workflow 0 - run 1 to 6
+        run: python main.py --config configs/smoke.json --source-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run-all
+          path: |
+            dist/VANTYX-AI-FACTORY.zip*
+            artifacts/smoke/evidence
+            artifacts/smoke/benchmarks
+            artifacts/smoke/logs
+          if-no-files-found: warn
