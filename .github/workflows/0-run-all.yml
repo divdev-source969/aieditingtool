@@ -1,36 +1,162 @@
-name: 0 - run all workflows (tiny test model)
-# Runs workflows 1-6 in order on a tiny test model. It does NOT train VANTYX:
-# real training needs your datasets and takes longer than one 6-hour job.
+name: 0 - run all workflows (train and build GGUF)
+# test (default): tiny model, proves the whole chain including pause/resume. NOT VANTYX.
+# real: trains Qwen3-4B on your data on free CPU runners. Takes a day or more.
+#   Needs repository secrets DATA_REPO (owner/name of a private repo holding marketing/ and automation/)
+#   and DATA_TOKEN (fine-grained token with read access to that repo only).
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [test, real]
+        default: test
+      publish_ok:
+        description: "Public repo: I accept that the trained model files will be downloadable by others"
+        type: boolean
+        default: false
+      resume_run_id:
+        description: "Optional: run ID of an unfinished run to continue"
+        type: string
   push:
-    paths: [.github/workflows/0-run-all.yml]
+    paths: [.github/workflows/0-run-all.yml, .github/workflows/train-part.yml]
 permissions:
   contents: read
+  actions: read
 jobs:
-  all:
+  check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    steps:
+      - if: inputs.mode == 'real'
+        env:
+          DATA_REPO: ${{ secrets.DATA_REPO }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          PRIVATE: ${{ github.event.repository.private }}
+          PUBLISH_OK: ${{ inputs.publish_ok }}
+        run: |
+          if [ -z "$DATA_REPO" ] || [ -z "$DATA_TOKEN" ]; then echo "::error::Add the DATA_REPO and DATA_TOKEN secrets first"; exit 1; fi
+          if [ "$PRIVATE" != true ] && [ "$PUBLISH_OK" != true ]; then echo "::error::This repo is public, so the trained model would be too. Tick publish_ok or make the repo private"; exit 1; fi
+  t1:
+    needs: check
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+      first: true
+      resume_run_id: ${{ inputs.resume_run_id }}
+  t2:
+    needs: t1
+    if: needs.t1.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  t3:
+    needs: t2
+    if: needs.t2.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  t4:
+    needs: t3
+    if: needs.t3.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  t5:
+    needs: t4
+    if: needs.t4.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  t6:
+    needs: t5
+    if: needs.t5.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  t7:
+    needs: t6
+    if: needs.t6.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  t8:
+    needs: t7
+    if: needs.t7.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  t9:
+    needs: t8
+    if: needs.t8.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  t10:
+    needs: t9
+    if: needs.t9.outputs.done == 'false'
+    uses: ./.github/workflows/train-part.yml
+    secrets: inherit
+    with:
+      mode: ${{ inputs.mode || 'test' }}
+  build:
+    name: workflows 3-6 (merge, GGUF, quantize, release)
+    needs: [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10]
+    if: ${{ !cancelled() && contains(needs.*.outputs.done, 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
     env:
-      TOKENIZERS_PARALLELISM: "false"
+      MODE: ${{ inputs.mode || 'test' }}
+      CONFIG: ${{ inputs.mode == 'real' && 'configs/cpu.json' || 'configs/smoke-resume.json' }}
+      ART: ${{ inputs.mode == 'real' && 'artifacts/cpu' || 'artifacts/smoke' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12", cache: pip, cache-dependency-path: requirements/*.txt}
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+        with: {python-version: "3.12"}
       - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r requirements/dev.txt
+      - run: pip install -r requirements/train.txt
       - run: python scripts/setup_llama.py && pip install ./vendor/llama.cpp/src/gguf-py
-      - run: python scripts/make_tiny_model.py
-      - name: Workflow 0 - run 1 to 6
-        run: python main.py --config configs/smoke.json --source-only
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
+        with: {name: train-state, path: "${{ env.ART }}"}
+      - name: Workflow 3 - merge adapters
+        run: python main.py --config "$CONFIG" --workflow 3 && rm -rf ~/.cache/huggingface
+      - name: Workflow 4 - convert to GGUF
+        run: python main.py --config "$CONFIG" --workflow 4 && rm -f "$ART"/merged/*.safetensors
+      - name: Workflow 5 - quantize and benchmark
+        run: python main.py --config "$CONFIG" --workflow 5
+      - name: Workflow 6 - release package
+        run: |
+          flag=""; [ "$MODE" = real ] || flag="--source-only"
+          python main.py --config "$CONFIG" --workflow 6 $flag
+      - name: Checksum
         if: always()
+        run: cd "$ART/gguf" 2>/dev/null && sha256sum *.gguf > SHA256SUMS || true
+      - name: Upload the trained GGUF
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: run-all
+          name: ${{ inputs.mode == 'real' && 'vantyx-gguf' || 'test-gguf-not-vantyx' }}
+          compression-level: 0
           path: |
+            ${{ env.ART }}/gguf/*.gguf
+            ${{ env.ART }}/gguf/SHA256SUMS
+            ${{ env.ART }}/benchmarks
+            ${{ env.ART }}/reports
             dist/VANTYX-AI-FACTORY.zip*
-            artifacts/smoke/evidence
-            artifacts/smoke/benchmarks
-            artifacts/smoke/logs
-          if-no-files-found: warn
+  unfinished:
+    needs: [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10]
+    if: ${{ !cancelled() && needs.t10.outputs.done == 'false' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          RUN_ID: ${{ github.run_id }}
+        run: echo "::error::Training is not finished. Run workflow 0 again with resume_run_id=$RUN_ID"; exit 1

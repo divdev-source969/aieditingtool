@@ -1,6 +1,6 @@
 """The seven workflows' shared runner: validation, resume, verification, diagnostics."""
 import argparse, importlib.util, json, sys, time, traceback
-from .common import (ROOT, ConfigError, PreflightError, StageError, art, diagnostics, fingerprint,
+from .common import (ROOT, ConfigError, Incomplete, PreflightError, StageError, art, diagnostics, fingerprint,
                      load_config, log, setup_logging, write_json)
 
 
@@ -77,6 +77,9 @@ def execute(cfg, stages, resume=False, skip_training=False):
         for current in stages:
             run_stage(cfg, current, resume, skip_training)
         return 0
+    except Incomplete as e:
+        log.info("%s", e)
+        return e.code
     except KeyboardInterrupt:
         log.error("interrupted; rerun with --resume")
         return 130

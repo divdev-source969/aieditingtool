@@ -1,7 +1,7 @@
 """LoRA / QLoRA training, evaluation and adapter merging."""
-import math
+import json, math, os, time
 from pathlib import Path
-from .common import StageError, PreflightError, art, gguf_path, log, path, sha256, write_json, ram_mb
+from .common import Incomplete, StageError, PreflightError, art, gguf_path, log, path, sha256, write_json, ram_mb
 from . import data as datamod
 
 
@@ -44,7 +44,8 @@ def _load_base(cfg, quantized=False):
     import torch
     from transformers import AutoModelForCausalLM
     gpu = torch.cuda.is_available()
-    kw = {"torch_dtype": torch.float16 if gpu else torch.float32}
+    # CPU: train.dtype=bfloat16 halves memory, which a 4B model needs on a 16 GB machine.
+    kw = {"torch_dtype": torch.float16 if gpu else getattr(torch, cfg["train"].get("dtype", "float32"))}
     if gpu:
         kw["device_map"] = {"": 0}
     if quantized:
@@ -76,7 +77,7 @@ def train(cfg, name, sources, parent=None):
     """Train adapter `name`. `parent` is an adapter merged into the base first (sequential LoRA)."""
     import torch
     from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
-    from transformers import Trainer, TrainingArguments, set_seed
+    from transformers import Trainer, TrainerCallback, TrainingArguments, set_seed
     from transformers.trainer_utils import get_last_checkpoint
 
     t, d = cfg["train"], cfg["data"]
@@ -119,12 +120,23 @@ def train(cfg, name, sources, parent=None):
         output_dir=str(ckpt), num_train_epochs=t["epochs"], per_device_train_batch_size=t["batch_size"],
         per_device_eval_batch_size=t["batch_size"], learning_rate=t["learning_rate"],
         gradient_accumulation_steps=t.get("accumulation", 1), logging_steps=t.get("logging_steps", 5),
-        save_strategy="epoch", save_total_limit=2, eval_strategy="epoch", report_to=[], seed=t["seed"],
+        save_strategy="steps", save_steps=t.get("save_steps", 50), save_total_limit=1, eval_strategy="epoch", report_to=[], seed=t["seed"],
         fp16=gpu, use_cpu=not gpu, remove_unused_columns=False, label_names=["labels"],
-        gradient_checkpointing=bool(t.get("gradient_checkpointing")) and gpu)
+        gradient_checkpointing=bool(t.get("gradient_checkpointing")) and (gpu or t.get("dtype") == "bfloat16"))
     if args.gradient_checkpointing:
         model.enable_input_require_grads()
-    trainer = Trainer(model=model, args=args, train_dataset=sets[0], eval_dataset=sets[1],
+    deadline = float(os.environ.get("VANTYX_DEADLINE") or "inf")
+    step_limit = float(os.environ.get("VANTYX_STOP_AFTER_STEPS") or "inf")
+
+    class Pause(TrainerCallback):
+        steps = 0
+
+        def on_step_end(self, args, state, control, **kw):
+            self.steps += 1
+            if time.time() >= deadline or self.steps >= step_limit:
+                control.should_save = control.should_training_stop = True
+
+    trainer = Trainer(model=model, args=args, train_dataset=sets[0], eval_dataset=sets[1], callbacks=[Pause()],
                       data_collator=_collate(tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id))
     # Only resume checkpoints made with the same data and settings.
     from .common import fingerprint, path as p
@@ -139,8 +151,16 @@ def train(cfg, name, sources, parent=None):
         shutil.rmtree(ckpt)
     ckpt.mkdir(parents=True, exist_ok=True)
     mark.write_text(stamp)
-    before = trainer.evaluate()["eval_loss"]
+    baseline = ckpt / "baseline.json"  # keep the untrained loss across resumed runs
+    if baseline.is_file():
+        before = json.loads(baseline.read_text())
+    else:
+        before = trainer.evaluate()["eval_loss"]
+        write_json(baseline, before)
     result = trainer.train(resume_from_checkpoint=last)
+    done, total = trainer.state.global_step, trainer.state.max_steps
+    if done < total:
+        raise Incomplete(f"{name}: paused at step {done}/{total}; run again to continue")
     after = trainer.evaluate()["eval_loss"]
     if not math.isfinite(result.training_loss) or not math.isfinite(after):
         raise StageError("training diverged (non-finite loss); lower train.learning_rate")

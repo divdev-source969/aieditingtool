@@ -1,0 +1,78 @@
+name: train part (used by workflow 0)
+# One slice of training. It stops before the 6-hour job limit and saves its checkpoint for the next slice.
+on:
+  workflow_call:
+    inputs:
+      mode: {type: string, required: true}
+      first: {type: boolean, default: false}
+      resume_run_id: {type: string, default: ""}
+    outputs:
+      done:
+        value: ${{ jobs.train.outputs.done }}
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      done: ${{ steps.train.outputs.done }}
+    env:
+      TOKENIZERS_PARALLELISM: "false"
+      CONFIG: ${{ inputs.mode == 'real' && 'configs/cpu.json' || 'configs/smoke-resume.json' }}
+      ART: ${{ inputs.mode == 'real' && 'artifacts/cpu' || 'artifacts/smoke' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements/train.txt
+      - name: Restore progress from the previous part
+        if: ${{ !inputs.first }}
+        uses: actions/download-artifact@v4
+        with: {name: train-state, path: "${{ env.ART }}"}
+      - name: Restore progress from an earlier run
+        if: ${{ inputs.first && inputs.resume_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: train-state
+          path: ${{ env.ART }}
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+      - name: Get private training data
+        if: inputs.mode == 'real'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.DATA_REPO }}
+          token: ${{ secrets.DATA_TOKEN }}
+          path: datasets/private
+          persist-credentials: false
+      - name: Remove data repo history
+        if: inputs.mode == 'real'
+        run: rm -rf datasets/private/.git
+      - name: Build tiny test model
+        if: inputs.mode != 'real'
+        run: test -f artifacts/smoke/tiny-base/model.safetensors || python scripts/make_tiny_model.py
+      - name: Workflows 1-2 - train adapters
+        id: train
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = real ]; then
+            export VANTYX_DEADLINE=$(( $(date +%s) + 285*60 ))
+          else
+            export VANTYX_STOP_AFTER_STEPS=4   # forces pause and resume in the test
+          fi
+          for n in 1 2; do
+            rc=0; python main.py --config "$CONFIG" --workflow $n --resume || rc=$?
+            if [ $rc = 75 ]; then echo "done=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+            [ $rc = 0 ] || exit $rc
+          done
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      - name: Save progress
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: train-state
+          path: ${{ env.ART }}
+          overwrite: true
+          compression-level: 1
+          if-no-files-found: ignore

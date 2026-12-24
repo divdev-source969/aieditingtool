@@ -1,0 +1,19 @@
+{
+  "extends": "default.json",
+  "artifacts": "artifacts/cpu",
+  "min_free_disk_gb": 12,
+  "data": {
+    "marketing": [
+      "datasets/private/marketing"
+    ],
+    "automation": [
+      "datasets/private/automation"
+    ]
+  },
+  "train": {
+    "allow_cpu": true,
+    "dtype": "bfloat16",
+    "max_length": 1024,
+    "save_steps": 10
+  }
+}

@@ -15,6 +15,9 @@ class ConfigError(StageError):
 class PreflightError(StageError):
     code = 3
 
+class Incomplete(StageError):
+    code = 75  # training paused with a checkpoint; run again to continue
+
 
 def _merge(a, b):
     out = dict(a)
@@ -87,14 +90,13 @@ def write_json(p, data):
 
 
 def fingerprint(obj, files):
-    """Changes when the settings or any input file changes (size + mtime)."""
+    """Changes when the settings or any input file's contents change (stable across fresh checkouts)."""
     items = [json.dumps(obj, sort_keys=True)]
     for f in files:
         f = Path(f)
         for x in sorted(f.rglob("*")) if f.is_dir() else [f]:
             if x.is_file():
-                s = x.stat()
-                items.append(f"{x}:{s.st_size}:{s.st_mtime_ns}")
+                items.append(f"{x}:{sha256(x)}")
     return hashlib.sha256("\n".join(items).encode()).hexdigest()
 
 
