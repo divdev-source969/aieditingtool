@@ -37,17 +37,6 @@ jobs:
           path: ${{ env.ART }}
           run-id: ${{ inputs.resume_run_id }}
           github-token: ${{ github.token }}
-      - name: Get private training data
-        if: inputs.mode == 'real'
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ secrets.DATA_REPO }}
-          token: ${{ secrets.DATA_TOKEN }}
-          path: datasets/private
-          persist-credentials: false
-      - name: Remove data repo history
-        if: inputs.mode == 'real'
-        run: rm -rf datasets/private/.git
       - name: Build tiny test model
         if: inputs.mode != 'real'
         run: test -f artifacts/smoke/tiny-base/model.safetensors || python scripts/make_tiny_model.py

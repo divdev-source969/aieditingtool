@@ -4,16 +4,19 @@
   "min_free_disk_gb": 12,
   "data": {
     "marketing": [
-      "datasets/private/marketing"
+      "datasets/train/marketing"
     ],
     "automation": [
-      "datasets/private/automation"
-    ]
+      "datasets/train/automation"
+    ],
+    "allow_synthetic": true
   },
   "train": {
     "allow_cpu": true,
     "dtype": "bfloat16",
     "max_length": 1024,
-    "save_steps": 10
+    "save_steps": 10,
+    "epochs": 6,
+    "accumulation": 4
   }
 }

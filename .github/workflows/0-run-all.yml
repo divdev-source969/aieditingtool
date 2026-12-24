@@ -1,8 +1,7 @@
 name: 0 - run all workflows (train and build GGUF)
 # test (default): tiny model, proves the whole chain including pause/resume. NOT VANTYX.
-# real: trains Qwen3-4B on your data on free CPU runners. Takes a day or more.
-#   Needs repository secrets DATA_REPO (owner/name of a private repo holding marketing/ and automation/)
-#   and DATA_TOKEN (fine-grained token with read access to that repo only).
+# real: trains Qwen3-4B on datasets/train/ on free CPU runners. No tokens or secrets needed.
+#   Needs the 16 GB runner, which public repositories get.
 on:
   workflow_dispatch:
     inputs:
@@ -10,10 +9,6 @@ on:
         type: choice
         options: [test, real]
         default: test
-      publish_ok:
-        description: "Public repo: I accept that the trained model files will be downloadable by others"
-        type: boolean
-        default: false
       resume_run_id:
         description: "Optional: run ID of an unfinished run to continue"
         type: string
@@ -26,15 +21,11 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     steps:
-      - if: inputs.mode == 'real'
-        env:
-          DATA_REPO: ${{ secrets.DATA_REPO }}
-          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
-          PRIVATE: ${{ github.event.repository.private }}
-          PUBLISH_OK: ${{ inputs.publish_ok }}
+      - name: Check the runner is big enough
+        if: inputs.mode == 'real'
         run: |
-          if [ -z "$DATA_REPO" ] || [ -z "$DATA_TOKEN" ]; then echo "::error::Add the DATA_REPO and DATA_TOKEN secrets first"; exit 1; fi
-          if [ "$PRIVATE" != true ] && [ "$PUBLISH_OK" != true ]; then echo "::error::This repo is public, so the trained model would be too. Tick publish_ok or make the repo private"; exit 1; fi
+          gb=$(awk '/MemTotal/{print int($2/1048576)}' /proc/meminfo)
+          [ "$gb" -ge 14 ] || { echo "::error::Runner has ${gb} GB RAM; training needs about 10 GB plus headroom. Private repos get only 8 GB."; exit 1; }
   t1:
     needs: check
     uses: ./.github/workflows/train-part.yml
